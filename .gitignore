@@ -173,3 +173,4 @@ riderModule.iml
 # Msic
 .DS_Store
 *.zip
+.vs/
