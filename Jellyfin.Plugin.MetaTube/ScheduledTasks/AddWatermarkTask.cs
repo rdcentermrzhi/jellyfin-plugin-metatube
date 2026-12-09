@@ -71,25 +71,41 @@ public class AddWatermarkTask : IScheduledTask
 #endif
         }).ToList();
 
+        var config = Plugin.Instance.Configuration;
+        var testMode = config.EnableWatermarkTestMode;
+        var processedBadges = new HashSet<BadgeTag>();
+        if (testMode)
+            _logger.Info("Watermark test mode enabled: process one item per badge type (C/U/UC)");
+
+        var chineseSubtitle = config.GetChineseSubtitleKeyword();
+        var uncensored = config.GetUncensoredKeyword();
+        var chineseUncensored = config.GetChineseUncensoredKeyword();
+        var chineseSubtitleTags = config.GetChineseSubtitleTags();
+        var uncensoredTags = config.GetUncensoredTags();
+        var chineseUncensoredTags = config.GetChineseUncensoredTags();
+
         foreach (var (idx, item) in items.WithIndex())
         {
             cancellationToken.ThrowIfCancellationRequested();
             progress?.Report((double)idx / items.Count * 100);
 
+            if (testMode && processedBadges.Count >= 3)
+                break;
+
+            var badge = DetectBadgeTag(item, chineseSubtitle, uncensored, chineseUncensored,
+                chineseSubtitleTags, uncensoredTags, chineseUncensoredTags, config.IsLtxPath(item.Path));
+
+            if (testMode)
+            {
+                if (badge == BadgeTag.None || processedBadges.Contains(badge))
+                    continue;
+            }
+
             var genres = item.Genres?.ToList() ?? new List<string>();
-            var config = Plugin.Instance.Configuration;
-            var chineseSubtitle = config.GetChineseSubtitleKeyword();
-            var uncensored = config.GetUncensoredKeyword();
-            var chineseUncensored = config.GetChineseUncensoredKeyword();
-            var chineseSubtitleTags = config.GetChineseSubtitleTags();
-            var uncensoredTags = config.GetUncensoredTags();
-            var chineseUncensoredTags = config.GetChineseUncensoredTags();
             var imageUpdated = false;
 
             try
             {
-                var badge = DetectBadgeTag(item, chineseSubtitle, uncensored, chineseUncensored,
-                    chineseSubtitleTags, uncensoredTags, chineseUncensoredTags);
                 if (badge != BadgeTag.None)
                 {
                     var gener = GetGenreName(badge, chineseSubtitle, uncensored, chineseUncensored);
@@ -110,6 +126,7 @@ public class AddWatermarkTask : IScheduledTask
             catch (Exception e)
             {
                 _logger.Error("Add watermark for video {0}: {1}", item.Name, e.Message);
+                continue;
             }
 
             var orderedGenres =
@@ -126,7 +143,15 @@ public class AddWatermarkTask : IScheduledTask
             if (genresChanged)
                 item.Genres = orderedGenres.ToArray();
 
-            _logger.Info("Add watermark for video: {0}", item.Name);
+            if (testMode)
+            {
+                processedBadges.Add(badge);
+                _logger.Info("Add watermark (test mode) for video: {0}, badge={1}", item.Name, badge);
+            }
+            else
+            {
+                _logger.Info("Add watermark for video: {0}", item.Name);
+            }
 
 #if __EMBY__
             _libraryManager.UpdateItem(item, item, ItemUpdateType.MetadataEdit, null);
@@ -136,6 +161,10 @@ public class AddWatermarkTask : IScheduledTask
                 .ConfigureAwait(false);
 #endif
         }
+
+        if (testMode)
+            _logger.Info("Watermark test mode finished, processed badges: {0}",
+                string.Join(",", processedBadges));
 
         progress?.Report(100);
     }
@@ -200,16 +229,17 @@ public class AddWatermarkTask : IScheduledTask
     /// </summary>
     private static BadgeTag DetectBadgeTag(BaseItem item, string chineseSubtitle, string uncensored,
         string chineseUncensored, string[] chineseSubtitleTags, string[] uncensoredTags,
-        string[] chineseUncensoredTags)
+        string[] chineseUncensoredTags, bool isLtxPath)
     {
-        var filename = item.FileNameWithoutExtension;
-        if (string.IsNullOrWhiteSpace(filename))
+        var filename = item.FileNameWithoutExtension ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(filename) && !isLtxPath)
             return BadgeTag.None;
 
         bool hasSubtitleFile = HasExternalChineseSubtitle(item.Path);
 
         var hasChineseUncensoredTag = HasTag(filename, chineseUncensoredTags);
-        var hasUncensoredTag = HasTag(filename, uncensoredTags);
+        // 路径命中 LTX 目录时与 -U/-LTX 后缀等效
+        var hasUncensoredTag = isLtxPath || HasTag(filename, uncensoredTags);
         var hasChineseSubtitleTag = HasTag(filename, chineseSubtitleTags);
 
         if (hasChineseUncensoredTag || (hasUncensoredTag && hasSubtitleFile) ||

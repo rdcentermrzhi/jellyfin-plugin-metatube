@@ -95,7 +95,7 @@ public class OrganizeMetadataTask : IScheduledTask
             try
             {
                 var badge = DetectBadgeTag(item, chineseSubtitle, uncensored, chineseUncensored,
-                    chineseSubtitleTags, uncensoredTags, chineseUncensoredTags);
+                    chineseSubtitleTags, uncensoredTags, chineseUncensoredTags, config.IsLtxPath(item.Path));
                 if (badge != BadgeTag.None)
                 {
                     var gener = GetGenreName(badge, chineseSubtitle, uncensored, chineseUncensored);
@@ -210,17 +210,18 @@ public class OrganizeMetadataTask : IScheduledTask
     /// </summary>
     private static BadgeTag DetectBadgeTag(BaseItem item, string chineseSubtitle, string uncensored,
         string chineseUncensored, string[] chineseSubtitleTags, string[] uncensoredTags,
-        string[] chineseUncensoredTags)
+        string[] chineseUncensoredTags, bool isLtxPath)
     {
-        var filename = item.FileNameWithoutExtension;
-        if (string.IsNullOrWhiteSpace(filename))
+        var filename = item.FileNameWithoutExtension ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(filename) && !isLtxPath)
             return BadgeTag.None;
 
         // 检查是否有外挂字幕文件
         bool hasSubtitleFile = HasExternalChineseSubtitle(item.Path);
 
         var hasChineseUncensoredTag = HasTag(filename, chineseUncensoredTags);
-        var hasUncensoredTag = HasTag(filename, uncensoredTags);
+        // 路径命中 LTX 目录时与 -U/-LTX 后缀等效
+        var hasUncensoredTag = isLtxPath || HasTag(filename, uncensoredTags);
         var hasChineseSubtitleTag = HasTag(filename, chineseSubtitleTags);
 
         if (hasChineseUncensoredTag || (hasUncensoredTag && hasSubtitleFile) ||

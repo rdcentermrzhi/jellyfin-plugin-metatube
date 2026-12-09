@@ -86,6 +86,14 @@
                         <div class="fieldDescription checkboxFieldDescription">Add Chinese subtitle badges to primary images.</div>
                     </div>
 
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="chkEnableWatermarkTestMode" is="emby-checkbox" name="chkEnableWatermarkTestMode" type="checkbox"/>
+                            <span>Enable watermark test mode</span>
+                        </label>
+                        <div class="fieldDescription checkboxFieldDescription">When enabled, Add Watermark task processes only one item for each badge type (C / U / UC).</div>
+                    </div>
+
                     <div class="inputContainer">
                         <label class="inputLabel inputLabelUnfocused" for="txtBadgeUrl">Badge url:</label>
                         <input id="txtBadgeUrl" is="emby-input" name="txtBadgeUrl" type="text"/>
@@ -131,13 +139,19 @@
                     <div class="inputContainer">
                         <label class="inputLabel inputLabelUnfocused" for="txtUncensoredExtraTags">Uncensored extra tags:</label>
                         <input id="txtUncensoredExtraTags" is="emby-input" name="txtUncensoredExtraTags" type="text"/>
-                        <div class="fieldDescription">Extra filename tags for uncensored, merged with defaults (U). Case-insensitive, separated by commas.</div>
+                        <div class="fieldDescription">Extra filename tags for uncensored, merged with defaults (U, LTX). Case-insensitive, separated by commas. LTX is treated the same as U; both may appear together.</div>
                     </div>
 
                     <div class="inputContainer">
                         <label class="inputLabel inputLabelUnfocused" for="txtChineseUncensoredExtraTags">Chinese uncensored extra tags:</label>
                         <input id="txtChineseUncensoredExtraTags" is="emby-input" name="txtChineseUncensoredExtraTags" type="text"/>
                         <div class="fieldDescription">Extra filename tags for Chinese subtitle + uncensored, merged with defaults (UC). Case-insensitive, separated by commas.</div>
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="txtLtxPathDirectories">LTX path directories:</label>
+                        <input id="txtLtxPathDirectories" is="emby-input" name="txtLtxPathDirectories" type="text"/>
+                        <div class="fieldDescription">Directory names in the file path treated as LTX (same as -U/-LTX). Matched as path segments, case-insensitive, separated by commas. e.g. LTX,无码破解</div>
                     </div>
                 </div>
 
@@ -397,6 +411,7 @@
                 page.querySelector('#chkEnableTrailers').checked = config.EnableTrailers;
                 page.querySelector('#chkEnableRealActorNames').checked = config.EnableRealActorNames;
                 page.querySelector('#chkEnableBadges').checked = config.EnableBadges;
+                page.querySelector('#chkEnableWatermarkTestMode').checked = config.EnableWatermarkTestMode;
                 $('#txtBadgeUrl', page).val(config.BadgeUrl).change();
                 $('#txtUCBadgeUrl', page).val(config.UCBadgeUrl).change();
                 $('#txtUBadgeUrl', page).val(config.UBadgeUrl).change();
@@ -406,6 +421,7 @@
                 $('#txtChineseSubtitleExtraTags', page).val(config.ChineseSubtitleExtraTags).change();
                 $('#txtUncensoredExtraTags', page).val(config.UncensoredExtraTags).change();
                 $('#txtChineseUncensoredExtraTags', page).val(config.ChineseUncensoredExtraTags).change();
+                $('#txtLtxPathDirectories', page).val(config.LtxPathDirectories).change();
                 $('#txtPrimaryImageRatio', page).val(config.PrimaryImageRatio).change();
                 $('#txtDefaultImageQuality', page).val(config.DefaultImageQuality).change();
                 page.querySelector('#chkEnableMovieProviderFilter').checked = config.EnableMovieProviderFilter;
@@ -446,6 +462,7 @@
                 config.EnableTrailers = $('#chkEnableTrailers', form).prop('checked');
                 config.EnableRealActorNames = $('#chkEnableRealActorNames', form).prop('checked');
                 config.EnableBadges = $('#chkEnableBadges', form).prop('checked');
+                config.EnableWatermarkTestMode = $('#chkEnableWatermarkTestMode', form).prop('checked');
                 config.BadgeUrl = $('#txtBadgeUrl', form).val();
                 config.UCBadgeUrl = $('#txtUCBadgeUrl', form).val();
                 config.UBadgeUrl = $('#txtUBadgeUrl', form).val();
@@ -455,6 +472,7 @@
                 config.ChineseSubtitleExtraTags = $('#txtChineseSubtitleExtraTags', form).val();
                 config.UncensoredExtraTags = $('#txtUncensoredExtraTags', form).val();
                 config.ChineseUncensoredExtraTags = $('#txtChineseUncensoredExtraTags', form).val();
+                config.LtxPathDirectories = $('#txtLtxPathDirectories', form).val();
                 config.PrimaryImageRatio = $('#txtPrimaryImageRatio', form).val();
                 config.DefaultImageQuality = $('#txtDefaultImageQuality', form).val();
                 config.EnableMovieProviderFilter = $('#chkEnableMovieProviderFilter', form).prop('checked');

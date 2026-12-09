@@ -76,6 +76,13 @@ public class PluginConfiguration : BasePluginConfiguration
     public bool EnableBadges { get; set; } = false;
 
 #if __EMBY__
+    [DisplayName("Enable watermark test mode")]
+    [Description(
+        "When enabled, Add Watermark task processes only one item for each badge type (C / U / UC).")]
+#endif
+    public bool EnableWatermarkTestMode { get; set; } = false;
+
+#if __EMBY__
     [DisplayName("Badge url")]
     [Description("Custom badge url, PNG format is recommended. (default: zimu.png)")]
 #endif
@@ -138,7 +145,7 @@ public class PluginConfiguration : BasePluginConfiguration
 #if __EMBY__
     [DisplayName("Uncensored extra tags")]
     [Description(
-        "Extra filename tags for uncensored, merged with defaults (U). Case-insensitive, separated by commas.")]
+        "Extra filename tags for uncensored, merged with defaults (U, LTX). Case-insensitive, separated by commas.")]
 #endif
     public string UncensoredExtraTags { get; set; } = string.Empty;
 
@@ -149,9 +156,17 @@ public class PluginConfiguration : BasePluginConfiguration
 #endif
     public string ChineseUncensoredExtraTags { get; set; } = string.Empty;
 
+#if __EMBY__
+    [DisplayName("LTX path directories")]
+    [Description(
+        "Directory names in the file path treated as LTX (same as -U/-LTX). Case-insensitive, separated by commas. e.g. LTX,无码破解")]
+#endif
+    public string LtxPathDirectories { get; set; } = string.Empty;
+
     private static readonly string[] DefaultChineseSubtitleTags = { "C" };
 
-    private static readonly string[] DefaultUncensoredTags = { "U" };
+    // LTX 与 U 等效；文件名可同时带 -LTX 与 -U，合并去重后仍按无码处理
+    private static readonly string[] DefaultUncensoredTags = { "U", "LTX" };
 
     private static readonly string[] DefaultChineseUncensoredTags = { "UC" };
 
@@ -168,6 +183,35 @@ public class PluginConfiguration : BasePluginConfiguration
     public string[] GetChineseUncensoredTags()
     {
         return MergeTags(DefaultChineseUncensoredTags, ChineseUncensoredExtraTags);
+    }
+
+    public string[] GetLtxPathDirectories()
+    {
+        return (LtxPathDirectories ?? string.Empty)
+            .Split(new[] { ',', ';', '|' }, StringSplitOptions.RemoveEmptyEntries)
+            .Select(s => s.Trim())
+            .Where(s => s.Length > 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+
+    /// <summary>
+    /// 路径中任一目录名命中配置时，视为 LTX（与 -U/-LTX 相同）。
+    /// </summary>
+    public bool IsLtxPath(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+            return false;
+
+        var directories = GetLtxPathDirectories();
+        if (directories.Length == 0)
+            return false;
+
+        var segments = path.Split(
+            new[] { Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar },
+            StringSplitOptions.RemoveEmptyEntries);
+        return segments.Any(segment =>
+            directories.Any(dir => segment.Equals(dir, StringComparison.OrdinalIgnoreCase)));
     }
 
     private static string[] MergeTags(string[] defaults, string extraTags)
