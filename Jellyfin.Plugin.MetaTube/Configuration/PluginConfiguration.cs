@@ -94,6 +94,92 @@ public class PluginConfiguration : BasePluginConfiguration
     public string UBadgeUrl { get; set; } = "u.png";
 
 #if __EMBY__
+    [DisplayName("Chinese subtitle keyword")]
+    [Description("Genre keyword for Chinese subtitle badge. (default: 中文字幕)")]
+#endif
+    public string ChineseSubtitleKeyword { get; set; } = "中文字幕";
+
+#if __EMBY__
+    [DisplayName("Uncensored keyword")]
+    [Description("Genre keyword for uncensored badge. (default: 无码破解)")]
+#endif
+    public string UncensoredKeyword { get; set; } = "无码破解";
+
+#if __EMBY__
+    [DisplayName("Chinese uncensored keyword")]
+    [Description("Genre keyword for Chinese subtitle + uncensored badge. (default: 中文无码)")]
+#endif
+    public string ChineseUncensoredKeyword { get; set; } = "中文无码";
+
+    public string GetChineseSubtitleKeyword()
+    {
+        return string.IsNullOrWhiteSpace(ChineseSubtitleKeyword) ? "中文字幕" : ChineseSubtitleKeyword.Trim();
+    }
+
+    public string GetUncensoredKeyword()
+    {
+        return string.IsNullOrWhiteSpace(UncensoredKeyword) ? "无码破解" : UncensoredKeyword.Trim();
+    }
+
+    public string GetChineseUncensoredKeyword()
+    {
+        return string.IsNullOrWhiteSpace(ChineseUncensoredKeyword)
+            ? "中文无码"
+            : ChineseUncensoredKeyword.Trim();
+    }
+
+#if __EMBY__
+    [DisplayName("Chinese subtitle extra tags")]
+    [Description(
+        "Extra filename tags for Chinese subtitle, merged with defaults (C). Case-insensitive, separated by commas.")]
+#endif
+    public string ChineseSubtitleExtraTags { get; set; } = string.Empty;
+
+#if __EMBY__
+    [DisplayName("Uncensored extra tags")]
+    [Description(
+        "Extra filename tags for uncensored, merged with defaults (U). Case-insensitive, separated by commas.")]
+#endif
+    public string UncensoredExtraTags { get; set; } = string.Empty;
+
+#if __EMBY__
+    [DisplayName("Chinese uncensored extra tags")]
+    [Description(
+        "Extra filename tags for Chinese subtitle + uncensored, merged with defaults (UC). Case-insensitive, separated by commas.")]
+#endif
+    public string ChineseUncensoredExtraTags { get; set; } = string.Empty;
+
+    private static readonly string[] DefaultChineseSubtitleTags = { "C" };
+
+    private static readonly string[] DefaultUncensoredTags = { "U" };
+
+    private static readonly string[] DefaultChineseUncensoredTags = { "UC" };
+
+    public string[] GetChineseSubtitleTags()
+    {
+        return MergeTags(DefaultChineseSubtitleTags, ChineseSubtitleExtraTags);
+    }
+
+    public string[] GetUncensoredTags()
+    {
+        return MergeTags(DefaultUncensoredTags, UncensoredExtraTags);
+    }
+
+    public string[] GetChineseUncensoredTags()
+    {
+        return MergeTags(DefaultChineseUncensoredTags, ChineseUncensoredExtraTags);
+    }
+
+    private static string[] MergeTags(string[] defaults, string extraTags)
+    {
+        var extras = (extraTags ?? string.Empty)
+            .Split(new[] { ',', ';', '|', ' ' }, StringSplitOptions.RemoveEmptyEntries)
+            .Select(s => s.Trim())
+            .Where(s => s.Length > 0);
+        return defaults.Concat(extras).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+    }
+
+#if __EMBY__
     [DisplayName("Primary image ratio")]
     [Description("Aspect ratio for primary images, set a negative value to use the default.")]
 #endif

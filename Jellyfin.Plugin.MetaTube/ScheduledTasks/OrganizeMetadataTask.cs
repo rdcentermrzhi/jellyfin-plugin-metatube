@@ -84,26 +84,34 @@ public class OrganizeMetadataTask : IScheduledTask
             progress?.Report((double)idx / items.Count * 100);
 
             var genres = item.Genres?.ToList() ?? new List<string>();
+            var config = Plugin.Instance.Configuration;
+            var chineseSubtitle = config.GetChineseSubtitleKeyword();
+            var uncensored = config.GetUncensoredKeyword();
+            var chineseUncensored = config.GetChineseUncensoredKeyword();
+            var chineseSubtitleTags = config.GetChineseSubtitleTags();
+            var uncensoredTags = config.GetUncensoredTags();
+            var chineseUncensoredTags = config.GetChineseUncensoredTags();
 
             try
             {
-                var badge = DetectBadgeTag(item);
+                var badge = DetectBadgeTag(item, chineseSubtitle, uncensored, chineseUncensored,
+                    chineseSubtitleTags, uncensoredTags, chineseUncensoredTags);
                 if (badge != BadgeTag.None)
                 {
-                    var gener = GetGenreName(badge);
+                    var gener = GetGenreName(badge, chineseSubtitle, uncensored, chineseUncensored);
                     // Add genre.
                     if (!genres.Contains(gener))
                     {
                         genres.Add(gener);
-                        if (Plugin.Instance.Configuration.EnableBadges)
+                        if (config.EnableBadges)
                             await SetPrimaryImage(item, GetBadgeUrl(badge), cancellationToken);
                         
                     }
                 }
                 else
                 {
-                    genres.RemoveAll(s => s.Equals(ChineseSubtitle) || s.Equals(ChineseSubtitleUncensored) || s.Equals(Uncensored));
-                    if (Plugin.Instance.Configuration.EnableBadges)
+                    genres.RemoveAll(s => s.Equals(chineseSubtitle) || s.Equals(chineseUncensored) || s.Equals(uncensored));
+                    if (config.EnableBadges)
                         await SetPrimaryImage(item, string.Empty, cancellationToken);
                 }
             }
@@ -142,30 +150,20 @@ public class OrganizeMetadataTask : IScheduledTask
 
     #region Helper
 
-    private const string ChineseSubtitle = "中文字幕";
-
-    private const string Uncensored = "无码破解";
-
-    private const string ChineseSubtitleUncensored = "中文无码";
-
-    
     private static bool HasTag(string filename, string tag)
     {
+        if (string.IsNullOrWhiteSpace(filename) || string.IsNullOrWhiteSpace(tag))
+            return false;
+
         var r = new Regex(@"[-_\s]", RegexOptions.Compiled);
-        return r.Split(filename).Contains(tag, StringComparer.OrdinalIgnoreCase);
+        // 跳过开头分段，避免把番号前缀（如 LTX-001）误判为标签
+        var parts = r.Split(filename).Where(s => s.Length > 0).Skip(1);
+        return parts.Contains(tag, StringComparer.OrdinalIgnoreCase);
     }
 
     private static bool HasTag(string filename, params string[] tags)
     {
         return tags.Any(tag => HasTag(filename, tag));
-    }
-
-    private static bool HasEmbeddedChineseSubtitle(string filename)
-    {
-        if (string.IsNullOrWhiteSpace(filename))
-            return false;
-
-        return filename.Contains(ChineseSubtitle) || HasTag(filename, "C", "UC", "ch");
     }
 
     private static bool HasExternalChineseSubtitle(string path)
@@ -210,7 +208,9 @@ public class OrganizeMetadataTask : IScheduledTask
     /// <summary>
     /// 检测BadgeTag
     /// </summary>
-    private static BadgeTag DetectBadgeTag(BaseItem item)
+    private static BadgeTag DetectBadgeTag(BaseItem item, string chineseSubtitle, string uncensored,
+        string chineseUncensored, string[] chineseSubtitleTags, string[] uncensoredTags,
+        string[] chineseUncensoredTags)
     {
         var filename = item.FileNameWithoutExtension;
         if (string.IsNullOrWhiteSpace(filename))
@@ -219,19 +219,22 @@ public class OrganizeMetadataTask : IScheduledTask
         // 检查是否有外挂字幕文件
         bool hasSubtitleFile = HasExternalChineseSubtitle(item.Path);
 
+        var hasChineseUncensoredTag = HasTag(filename, chineseUncensoredTags);
+        var hasUncensoredTag = HasTag(filename, uncensoredTags);
+        var hasChineseSubtitleTag = HasTag(filename, chineseSubtitleTags);
 
-        if (HasTag(filename, "UC") || (HasTag(filename, "U") && hasSubtitleFile) || filename.Contains(ChineseSubtitleUncensored))
+        if (hasChineseUncensoredTag || (hasUncensoredTag && hasSubtitleFile) ||
+            filename.Contains(chineseUncensored))
         {
             return BadgeTag.UC;
         }
 
-
-        if (HasTag(filename, "U") || filename.Contains(Uncensored))
+        if (hasUncensoredTag || filename.Contains(uncensored))
         {
             return BadgeTag.U;
         }
 
-        if (hasSubtitleFile || HasTag(filename, "C") || filename.Contains(ChineseSubtitle))
+        if (hasSubtitleFile || hasChineseSubtitleTag || filename.Contains(chineseSubtitle))
         {
             return BadgeTag.C;
         }
@@ -239,15 +242,16 @@ public class OrganizeMetadataTask : IScheduledTask
         return BadgeTag.None;
     }
 
-    private static string GetGenreName(BadgeTag tag)
+    private static string GetGenreName(BadgeTag tag, string chineseSubtitle, string uncensored,
+        string chineseUncensored)
     {
         return tag switch
         {
-            BadgeTag.UC => ChineseSubtitleUncensored,
-            BadgeTag.U => Uncensored,
-            BadgeTag.C => ChineseSubtitle,
-            BadgeTag.None => String.Empty,
-            _ => String.Empty
+            BadgeTag.UC => chineseUncensored,
+            BadgeTag.U => uncensored,
+            BadgeTag.C => chineseSubtitle,
+            BadgeTag.None => string.Empty,
+            _ => string.Empty
         };
     }
 

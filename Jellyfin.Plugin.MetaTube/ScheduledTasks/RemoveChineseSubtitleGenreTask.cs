@@ -76,8 +76,9 @@ public class RemoveChineseSubtitleGenreTask : IScheduledTask
             progress?.Report((double)idx / items.Count * 100);
 
             var genres = item.Genres?.ToList() ?? new List<string>();
+            var chineseSubtitle = Plugin.Instance.Configuration.GetChineseSubtitleKeyword();
 
-            genres.RemoveAll(s => s.Equals(ChineseSubtitle));
+            genres.RemoveAll(s => s.Equals(chineseSubtitle));
 
             // Remove duplicates.
             var orderedGenres =
@@ -107,9 +108,4 @@ public class RemoveChineseSubtitleGenreTask : IScheduledTask
         progress?.Report(100);
     }
 
-    #region Helper
-
-    private const string ChineseSubtitle = "中文字幕";
-
-    #endregion
 }

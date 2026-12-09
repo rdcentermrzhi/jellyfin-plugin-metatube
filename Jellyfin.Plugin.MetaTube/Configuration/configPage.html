@@ -91,6 +91,54 @@
                         <input id="txtBadgeUrl" is="emby-input" name="txtBadgeUrl" type="text"/>
                         <div class="fieldDescription">Custom badge url, PNG format is recommended. (default: zimu.png)</div>
                     </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="txtUCBadgeUrl">UC Badge url:</label>
+                        <input id="txtUCBadgeUrl" is="emby-input" name="txtUCBadgeUrl" type="text"/>
+                        <div class="fieldDescription">Custom badge url, PNG format is recommended. (default: uc.png)</div>
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="txtUBadgeUrl">U Badge url:</label>
+                        <input id="txtUBadgeUrl" is="emby-input" name="txtUBadgeUrl" type="text"/>
+                        <div class="fieldDescription">Custom badge url, PNG format is recommended. (default: u.png)</div>
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="txtChineseSubtitleKeyword">Chinese subtitle keyword:</label>
+                        <input id="txtChineseSubtitleKeyword" is="emby-input" name="txtChineseSubtitleKeyword" type="text"/>
+                        <div class="fieldDescription">Genre keyword for Chinese subtitle badge. (default: 中文字幕)</div>
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="txtUncensoredKeyword">Uncensored keyword:</label>
+                        <input id="txtUncensoredKeyword" is="emby-input" name="txtUncensoredKeyword" type="text"/>
+                        <div class="fieldDescription">Genre keyword for uncensored badge. (default: 无码破解)</div>
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="txtChineseUncensoredKeyword">Chinese uncensored keyword:</label>
+                        <input id="txtChineseUncensoredKeyword" is="emby-input" name="txtChineseUncensoredKeyword" type="text"/>
+                        <div class="fieldDescription">Genre keyword for Chinese subtitle + uncensored badge. (default: 中文无码)</div>
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="txtChineseSubtitleExtraTags">Chinese subtitle extra tags:</label>
+                        <input id="txtChineseSubtitleExtraTags" is="emby-input" name="txtChineseSubtitleExtraTags" type="text"/>
+                        <div class="fieldDescription">Extra filename tags for Chinese subtitle, merged with defaults (C). Case-insensitive, separated by commas. e.g. ch,CHS</div>
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="txtUncensoredExtraTags">Uncensored extra tags:</label>
+                        <input id="txtUncensoredExtraTags" is="emby-input" name="txtUncensoredExtraTags" type="text"/>
+                        <div class="fieldDescription">Extra filename tags for uncensored, merged with defaults (U). Case-insensitive, separated by commas.</div>
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="txtChineseUncensoredExtraTags">Chinese uncensored extra tags:</label>
+                        <input id="txtChineseUncensoredExtraTags" is="emby-input" name="txtChineseUncensoredExtraTags" type="text"/>
+                        <div class="fieldDescription">Extra filename tags for Chinese subtitle + uncensored, merged with defaults (UC). Case-insensitive, separated by commas.</div>
+                    </div>
                 </div>
 
                 <div class="verticalSection">
@@ -350,6 +398,14 @@
                 page.querySelector('#chkEnableRealActorNames').checked = config.EnableRealActorNames;
                 page.querySelector('#chkEnableBadges').checked = config.EnableBadges;
                 $('#txtBadgeUrl', page).val(config.BadgeUrl).change();
+                $('#txtUCBadgeUrl', page).val(config.UCBadgeUrl).change();
+                $('#txtUBadgeUrl', page).val(config.UBadgeUrl).change();
+                $('#txtChineseSubtitleKeyword', page).val(config.ChineseSubtitleKeyword).change();
+                $('#txtUncensoredKeyword', page).val(config.UncensoredKeyword).change();
+                $('#txtChineseUncensoredKeyword', page).val(config.ChineseUncensoredKeyword).change();
+                $('#txtChineseSubtitleExtraTags', page).val(config.ChineseSubtitleExtraTags).change();
+                $('#txtUncensoredExtraTags', page).val(config.UncensoredExtraTags).change();
+                $('#txtChineseUncensoredExtraTags', page).val(config.ChineseUncensoredExtraTags).change();
                 $('#txtPrimaryImageRatio', page).val(config.PrimaryImageRatio).change();
                 $('#txtDefaultImageQuality', page).val(config.DefaultImageQuality).change();
                 page.querySelector('#chkEnableMovieProviderFilter').checked = config.EnableMovieProviderFilter;
@@ -391,6 +447,14 @@
                 config.EnableRealActorNames = $('#chkEnableRealActorNames', form).prop('checked');
                 config.EnableBadges = $('#chkEnableBadges', form).prop('checked');
                 config.BadgeUrl = $('#txtBadgeUrl', form).val();
+                config.UCBadgeUrl = $('#txtUCBadgeUrl', form).val();
+                config.UBadgeUrl = $('#txtUBadgeUrl', form).val();
+                config.ChineseSubtitleKeyword = $('#txtChineseSubtitleKeyword', form).val();
+                config.UncensoredKeyword = $('#txtUncensoredKeyword', form).val();
+                config.ChineseUncensoredKeyword = $('#txtChineseUncensoredKeyword', form).val();
+                config.ChineseSubtitleExtraTags = $('#txtChineseSubtitleExtraTags', form).val();
+                config.UncensoredExtraTags = $('#txtUncensoredExtraTags', form).val();
+                config.ChineseUncensoredExtraTags = $('#txtChineseUncensoredExtraTags', form).val();
                 config.PrimaryImageRatio = $('#txtPrimaryImageRatio', form).val();
                 config.DefaultImageQuality = $('#txtDefaultImageQuality', form).val();
                 config.EnableMovieProviderFilter = $('#chkEnableMovieProviderFilter', form).prop('checked');
